@@ -141,25 +141,6 @@ class UserService {
                 throw new ServerError(400, "Update data is required");
             }
 
-            const existingUser = await UserRepository.getById(user_id);
-            if (!existingUser) {
-                throw new ServerError(404, "User not found");
-            }
-
-            if (update_user.email && update_user.email !== existingUser.email) {
-                const emailUsed = await UserRepository.getByEmail(update_user.email);
-                if (emailUsed) {
-                    throw new ServerError(400, "Email already in use");
-                }
-            }
-
-            if (update_user.username && update_user.username !== existingUser.username) {
-                const usernameUsed = await UserRepository.getByUsername(update_user.username);
-                if (usernameUsed) {
-                    throw new ServerError(400, "Username already in use");
-                }
-            }
-
             const userUpdated = await UserRepository.updateById(user_id, update_user);
             if (!userUpdated) {
                 throw new ServerError(404, "User not found");
