@@ -25,13 +25,13 @@ export const createProjectSchema = joi.object({
             'string.min': 'Each technology must be at least 1 character long'
         }),
     repositoryLink: joi.string()
-        .uri()
+        .uri({scheme: ['http', 'https']})
         .allow('', null)
         .messages({
             'string.uri': 'Repository link must be a valid URL'
         }),
     liveDemoLink: joi.string()
-        .uri()
+        .uri({scheme: ['http', 'https']})
         .allow('', null)
         .messages({
             'string.uri': 'Live demo link must be a valid URL'
@@ -56,10 +56,10 @@ export const updateProjectSchema = joi.object({
         .items(joi.string().min(1).max(50))
         .max(20),
     repositoryLink: joi.string()
-        .uri()
+        .uri({scheme: ['http', 'https']})
         .allow('', null),  
     liveDemoLink: joi.string()
-        .uri()
+        .uri({scheme: ['http', 'https']}    )
         .allow('', null),  
     visibility: joi.string()
         .valid('public', 'private')
