@@ -5,7 +5,6 @@ class ProjectController {
     static async createProject(req, res) {
         try {
             const owner = req.user._id
-            console
             const { title, description, techStack, repositoryLink, liveDemoLink, visibility } = req.body
             const projectCreated = await ProjectService.createProject({
                 owner,
@@ -183,6 +182,8 @@ class ProjectController {
         try {
             const { project } = req;
             const update_data = req.body;
+            console.log(project)
+            console.log(update_data)
             const projectUpdated = await ProjectService.updateProject(project._id, update_data)
             return res.status(200).json({
                 ok: true,
