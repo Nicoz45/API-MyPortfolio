@@ -4,6 +4,7 @@ import { ROLES } from "../constants/roles.constants.js";
 import UserController from "../controllers/user.controller.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
 import { createUserSchema } from "../schemas/auth.schema.js";
+import { updateProfileSchema } from "../schemas/update.profile.schema.js";
 
 export const userRoutes = Router();
 
@@ -34,14 +35,20 @@ userRoutes.get("/username/:username",
     UserController.getByUsername
 )
 
-userRoutes.get("/:user_id", 
+userRoutes.get("/me", 
+    authenticateUser,
+    UserController.getMyProfile
+)
+
+userRoutes.get("/:user_id",
     authenticateUser,
     UserController.getById
 )
 
-userRoutes.put("/:user_id",
+userRoutes.put("/me",
     authenticateUser,
-    UserController.updateById 
+    validateRequest(updateProfileSchema),
+    UserController.updateMyProfile
 )
 
 userRoutes.delete("/:user_id",
