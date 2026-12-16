@@ -77,7 +77,7 @@ class ProjectService {
 
     static async getProjectById(project_id) {
         try {
-            if(!mongoose.Types.ObjectId.isValid(project_id)){
+            if (!mongoose.Types.ObjectId.isValid(project_id)) {
                 throw new ServerError(400, "Invalid project ID")
             }
             const project = await ProjectRepository.getProjectById(project_id)
@@ -112,12 +112,12 @@ class ProjectService {
         }
     }
 
-    static async getMyProjects(owner){
+    static async getMyProjects(owner) {
         try {
             const myProjects = await ProjectRepository.getMyProjects(owner)
             return myProjects || []
         } catch (error) {
-            if(error instanceof ServerError){
+            if (error instanceof ServerError) {
                 throw error
             }
             console.error("Unexpected error in Project service", error.message)
@@ -130,7 +130,7 @@ class ProjectService {
             const projects = await ProjectRepository.getPublicProjects(page, limit);
             return projects || [];
         } catch (error) {
-            if(error instanceof ServerError){
+            if (error instanceof ServerError) {
                 throw error
             }
             console.error("Unexpected error in ProjectService ", error.message)
@@ -140,34 +140,34 @@ class ProjectService {
 
     static async getProjectsByTech(technology) {
         try {
-            if(!technology || typeof technology !== 'string'){
+            if (!technology || typeof technology !== 'string') {
                 console.error("Technology must be a non-empty string")
                 throw new ServerError(400, "Technology must be a non-empty string")
             }
             const projects = await ProjectRepository.findByTechStack(technology)
             return projects ?? []
         } catch (error) {
-            if(error instanceof ServerError){
+            if (error instanceof ServerError) {
                 throw error
             }
             console.error("Unexpected error in ProjectService ", error.message)
             throw new ServerError(500, error.message || "Error getting projects by technology")
         }
     }
-    
-    static async updateProject(project_id, update_data){
+
+    static async updateProject(project_id, update_data) {
         try {
-            if(!mongoose.Types.ObjectId.isValid(project_id)){
+            if (!mongoose.Types.ObjectId.isValid(project_id)) {
                 console.error(400, "Invalid project Id")
                 throw new ServerError(400, "Invalid project Id")
             }
-            if(update_data.owner !== undefined){
+            if (update_data.owner !== undefined) {
                 update_data.owner = await this._getOwnerId(update_data.owner)
             }
             const projectUpdated = await ProjectRepository.updateProject(project_id, update_data)
             return projectUpdated
         } catch (error) {
-            if(error instanceof ServerError){
+            if (error instanceof ServerError) {
                 throw error
             }
             console.error("Unexpected error in ProjectService ", error.message)
@@ -175,19 +175,19 @@ class ProjectService {
         }
     }
 
-    static async deleteProject(project_id){
+    static async deleteProject(project_id) {
         try {
-            if(!mongoose.Types.ObjectId.isValid(project_id)){
+            if (!mongoose.Types.ObjectId.isValid(project_id)) {
                 throw new ServerError(400, "Invalid project Id")
             }
             const projectToDelete = await ProjectRepository.getProjectById(project_id)
-            if(!projectToDelete){
+            if (!projectToDelete) {
                 throw new ServerError(404, "Project not found")
             }
             const deletedProject = await ProjectRepository.deleteProject(project_id)
             return deletedProject
         } catch (error) {
-            if(error instanceof ServerError){
+            if (error instanceof ServerError) {
                 throw error
             }
             console.error("Unexpected error in ProjectService ", error.message)
@@ -195,9 +195,9 @@ class ProjectService {
         }
     }
 
-    static async toggleStar(project_id, user_id){
+    static async toggleStar(project_id, user_id) {
         const project = await ProjectRepository.getProjectById(project_id)
-        if(!project){
+        if (!project) {
             console.error(404, "Project not found")
             throw new ServerError(404, "Project not found")
         }
@@ -205,7 +205,7 @@ class ProjectService {
         const alreadyStarred = project.starredBy.some(
             id => id.toString() === user_id.toString())
 
-        if(alreadyStarred){
+        if (alreadyStarred) {
             return await ProjectRepository.removeStar(project_id, user_id)
         }
         const projectStarred = await ProjectRepository.addStar(project_id, user_id)
