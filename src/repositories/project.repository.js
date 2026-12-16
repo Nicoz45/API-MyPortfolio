@@ -64,7 +64,7 @@ class ProjectRepository {
 
     static async updateProject(projectId, updateData) {
         try {
-            const projectUpdated = await Project.findByIdAndUpdate(projectId, updateData, { new: true })
+            const projectUpdated = await Project.findByIdAndUpdate(projectId, updateData, { returnDocument: "after", runValidators: true })
             return projectUpdated
         } catch (error) {
             throw new Error(`Error updating project: ${error.message}`)
@@ -88,7 +88,7 @@ class ProjectRepository {
                     $inc: { stars: 1 },
                     $addToSet: { starredBy: userId }
                 },
-                { new: true }
+                { returnDocument: "after" }
             );
             return project
         } catch (error) {
@@ -103,7 +103,7 @@ class ProjectRepository {
                 {
                     $inc: { stars: -1 }, $pull: { starredBy: userId }
                 },
-                { new: true }
+                { returnDocument: "after" }
             )
             return project
         } catch (error) {
