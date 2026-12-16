@@ -1,6 +1,6 @@
 import { ServerError } from "../services/Error.service.js";
 import UserService from "../services/user.service.js";
-
+import { serializeOwnProfile } from "../utils/userSerializers.js";
 
 class UserController {
     static async createUser(req, res) {
@@ -117,6 +117,26 @@ class UserController {
         }
     }
 
+    static getMyProfile(req, res) {
+        try {
+            const user = req.user
+            const profile = serializeOwnProfile(user)
+            return res.status(200).json({
+                ok: true,
+                message: "Profile retrieved successfully",
+                status: 200,
+                myProfile: profile
+            })
+        } catch (error) {
+            const statusCode = error instanceof ServerError ? error.status : 500
+            return res.status(statusCode).json({
+                ok: false,
+                message: error.message,
+                status: statusCode
+            })
+        }
+    }
+
     static async deleteById(req, res) {
         try {
             const { user_id } = req.params
@@ -139,11 +159,34 @@ class UserController {
         }
     }
 
+    static async updateMyProfile(req, res) {
+        try {
+            const user_id = req.user._id
+            const update_data = req.body
+            const userUpdated = await UserService.updateUser(user_id, update_data)
+            const profileUpdated = serializeOwnProfile(userUpdated)
+            
+            return res.status(200).json({
+                ok: true,
+                message: "Profile successfully updated",
+                status: 200,
+                myProfile: profileUpdated
+            })
+        } catch (error) {
+            const statusCode = error instanceof ServerError ? error.status : 500
+            return res.status(statusCode).json({
+                ok: false,
+                message: error.message,
+                status: statusCode
+            })
+        }
+    }
+
     static async updateById(req, res) {
         try {
             const { user } = req
             const { update_user } = req.body
-            const userUpdated = await UserService.updateById(user._id, update_user)
+            const userUpdated = await UserService.updateUser(user._id, update_user)
             return res.status(200).json({
                 ok: true,
                 message: "User successfully updated",
