@@ -66,9 +66,9 @@ class UserRepository {
         }
     }
 
-    static async updateById(user_id, update_user){
+    static async updateById(user_id, update_data){ 
         try {
-            const userUpdated = await User.findByIdAndUpdate(user_id, update_user)
+            const userUpdated = await User.findByIdAndUpdate(user_id, update_data, { returnDocument: "after", runValidators: true })
             return userUpdated
         } catch (error) {
             console.error("Error updating user by ID:", error)
