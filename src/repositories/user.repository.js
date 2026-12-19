@@ -1,7 +1,7 @@
 import User from "../Models/User.model.js";
 
 class UserRepository {
-    static async createUser(userData){
+    static async createUser(userData) {
         try {
             const user = await User.create(userData)
             console.log("User created:", user)
@@ -12,7 +12,7 @@ class UserRepository {
         }
     }
 
-    static async getById(user_id){
+    static async getById(user_id) {
         try {
             const userFound = await User.findById(user_id)
             return userFound
@@ -22,9 +22,9 @@ class UserRepository {
         }
     }
 
-    static async getAll(){
+    static async getAll() {
         try {
-            const allUsers = await User.find({active: true})
+            const allUsers = await User.find({ active: true })
             return allUsers
         } catch (error) {
             console.error("Error getting all users:", error)
@@ -32,9 +32,9 @@ class UserRepository {
         }
     }
 
-    static async getByEmail(email, { includePasswordHash = false } = {}){
+    static async getByEmail(email, { includePasswordHash = false } = {}) {
         try {
-            const query = User.findOne({email: email, active: true})
+            const query = User.findOne({ email: email, active: true })
             if (includePasswordHash) query.select("+passwordHash")
             const userFound = await query
             return userFound
@@ -44,9 +44,9 @@ class UserRepository {
         }
     }
 
-    static async getByUsername(username, { includePasswordHash = false } = {}){
+    static async getByUsername(username, { includePasswordHash = false } = {}) {
         try {
-            const query = User.findOne({username: username, active: true})
+            const query = User.findOne({ username: username, active: true })
             if (includePasswordHash) query.select("+passwordHash")
             const userFound = await query
             return userFound
@@ -56,7 +56,7 @@ class UserRepository {
         }
     }
 
-    static async deleteById(user_id){
+    static async deleteById(user_id) {
         try {
             const result = await User.findByIdAndDelete(user_id)
             return result
@@ -66,13 +66,36 @@ class UserRepository {
         }
     }
 
-    static async updateById(user_id, update_data){ 
+    static async updateById(user_id, update_data) {
         try {
             const userUpdated = await User.findByIdAndUpdate(user_id, update_data, { returnDocument: "after", runValidators: true })
             return userUpdated
         } catch (error) {
             console.error("Error updating user by ID:", error)
             throw new Error("Could not update user by ID")
+        }
+    }
+
+    static async searchPublicUsers(searchTerm, limit = 10) {
+        try {
+            const escapedTerm = searchTerm.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+            const regex = new RegExp(escapedTerm, "i")
+
+            const users = await User.find({
+                active: true,
+                "preferences.profileVisibility": "public",
+                $or: [
+                    { username: regex },
+                    { fullName: regex }
+                ]
+            }).select("username fullName avatar bio website github linkedin")
+                .sort({username: 1 })
+                .limit(limit)
+
+            return users
+        } catch (error) {
+            console.error("Error searching public users", error)
+            throw new Error("Could not search public users")
         }
     }
 }

@@ -154,6 +154,25 @@ class ProjectController {
         }
     }
 
+    static async searchPublicProjects(req, res) {
+        try {
+            const {query, limit} = req.validatedQuery
+            const projects = await ProjectService.searchPublicProjects(query, limit)
+            return res.status(200).json({
+                ok: true,
+                message: "Projects retrieved successfully",
+                status: 200,
+                projects: projects
+            })
+        } catch (error) {
+            const statusCode = error instanceof ServerError ? error.status : 500
+            return res.status(statusCode).json({
+                ok: false,
+                message: error.message,
+                status: statusCode
+            })
+        }
+    }
 
     static async toggleStar(req, res) {
         try {

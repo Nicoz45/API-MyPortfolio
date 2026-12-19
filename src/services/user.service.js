@@ -111,6 +111,18 @@ class UserService {
         }
     }
 
+    static async searchPublicUsers(searchTerm, limit){
+        try {
+            return await UserRepository.searchPublicUsers(searchTerm, limit)
+        } catch (error) {
+            if(error instanceof ServerError){
+                throw error
+            }
+            console.error("Unexpected error in UserService.getByUsername:", error)
+            throw new ServerError(500, error.message || "Error searching public users")
+        }
+    }
+
     static async deleteUserById(user_id) {
         try {
             if (!mongoose.Types.ObjectId.isValid(user_id)) {

@@ -155,6 +155,18 @@ class ProjectService {
         }
     }
 
+    static async searchPublicProjects(searchTerm, limit){
+        try {
+            return await ProjectRepository.searchPublicProjects(searchTerm, limit)
+        } catch (error) {
+            if(error instanceof ServerError){
+                throw error
+            }
+            console.log("Unexpected error in ProjectService", error.message)
+            throw new ServerError(500, error.message || "Error searching public projects")
+        }
+    }
+
     static async updateProject(project_id, update_data) {
         try {
             if (!mongoose.Types.ObjectId.isValid(project_id)) {

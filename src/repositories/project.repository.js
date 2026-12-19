@@ -1,4 +1,5 @@
 import Project from "../Models/Project.model.js";
+import User from "../Models/User.model.js";
 
 class ProjectRepository {
     static async createProject(project_data) {
@@ -28,10 +29,10 @@ class ProjectRepository {
         }
     }
 
-    static async getMyProjects(ownerId){
+    static async getMyProjects(ownerId) {
         try {
-            const myProjects = await Project.find({owner: ownerId})
-            .populate("owner", "username email")
+            const myProjects = await Project.find({ owner: ownerId })
+                .populate("owner", "username email")
             return myProjects
         } catch (error) {
             throw new Error(`Error getting projects: ${error.message}`)
@@ -49,14 +50,14 @@ class ProjectRepository {
             // Luego obtenemos la página actual de proyectos públicos usando skip y limit para paginar correctamente
             // De esta forma, podemos retornar tanto los proyectos como el total en una sola respuesta, lo que facilita la implementación de la paginación en el frontend
             const [projects, total] = await Promise.all([
-                Project.find({visibility : "public"})
-                .populate("owner", "username email")
-                .skip(skip)
-                .limit(limit),
-                Project.countDocuments({visibility: "public"})
+                Project.find({ visibility: "public" })
+                    .populate("owner", "username email")
+                    .skip(skip)
+                    .limit(limit),
+                Project.countDocuments({ visibility: "public" })
             ])
 
-            return {projects, total, page, limit, totalPages: Math.ceil(total / limit)}
+            return { projects, total, page, limit, totalPages: Math.ceil(total / limit) }
         } catch (error) {
             throw new Error(`Error getting public projects: ${error.message}`)
         }
@@ -117,6 +118,34 @@ class ProjectRepository {
             return projects
         } catch (error) {
             throw new Error(`Error finding projects by tech: ${error.message}`)
+        }
+    }
+
+    static async searchPublicProjects(searchTerm, limit = 10) {
+        try {
+            const escapedTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+            const regex = new RegExp(escapedTerm, "i")
+
+            const matchingOwners = await User.find({
+                active: true,
+                "preferences.profileVisibility": "public",
+                username: regex
+            }).select("_id")
+
+            const projects = await Project.find({
+                visibility: "public",
+                $or: [
+                    { title: regex },
+                    { techStack: regex },
+                    { owner: {$in: matchingOwners.map(owner => owner._id)} }
+                ]
+            }).populate("owner", "username fullName avatar")
+                .sort({ updatedAt: -1 })
+                .limit(limit)
+
+            return projects
+        } catch (error) {
+            throw new Error(`Error searching public projects: ${error.message}`)
         }
     }
 }

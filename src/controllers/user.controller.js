@@ -137,6 +137,26 @@ class UserController {
         }
     }
 
+    static async searchPublicUsers(req, res) {
+        try {
+            const {query, limit} = req.validatedQuery
+            const users = await UserService.searchPublicUsers(query, limit)
+            return res.status(200).json({
+                ok: true,
+                message: "Users retrieved successfully",
+                status: 200,
+                publicUsers: users
+            })
+        } catch (error) {
+            const statusCode = error instanceof ServerError ? error.status : 500
+            return res.status(statusCode).json({
+                ok: false,
+                message: error.message,
+                status: statusCode
+            }) 
+        }
+    }
+
     static async deleteById(req, res) {
         try {
             const { user_id } = req.params

@@ -5,10 +5,16 @@ import UserController from "../controllers/user.controller.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
 import { createUserSchema } from "../schemas/auth.schema.js";
 import { updateProfileSchema } from "../schemas/update.profile.schema.js";
+import { searchQuerySchema } from "../schemas/search.schema.js";
 
 export const userRoutes = Router();
 
 console.log("✅ user Routes initialized");
+
+userRoutes.get("/search",
+    validateRequest(searchQuerySchema, {location: "query"}),
+    UserController.searchPublicUsers
+)
 
 // solo admins pueden ver/crear/borrar usuarios directamente
 userRoutes.post("/", 
