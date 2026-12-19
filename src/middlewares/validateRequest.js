@@ -42,8 +42,12 @@ export const validateRequest = (schema, options = {}) => {
             }
 
             // Reemplazar la sección del request con datos validados
-            req[location] = value;
-            next();
+            if(location === "query"){
+                req.validatedQuery = value
+            } else {
+                req[location] = value
+            }
+            next()
         } catch (err) {
             console.error(`Validation error in ${location}:`, err);
             return res.status(500).json({
