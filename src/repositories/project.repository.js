@@ -13,7 +13,7 @@ class ProjectRepository {
 
     static async getProjectById(projectId) {
         try {
-            const project = await Project.findById(projectId).populate("owner", "username email");
+            const project = await Project.findById(projectId).populate("owner", "username avatar")
             return project;
         } catch (error) {
             throw new Error(`Error getting project: ${error.message}`);
@@ -22,7 +22,7 @@ class ProjectRepository {
 
     static async getProjectsByOwner(ownerId) {
         try {
-            const projects = await Project.find({ owner: ownerId, visibility: "public" }).populate("owner", "username email")
+            const projects = await Project.find({ owner: ownerId, visibility: "public" }).populate("owner", "username avatar")
             return projects
         } catch (error) {
             throw new Error(`Error getting projects by owner: ${error.message}`)
@@ -42,16 +42,9 @@ class ProjectRepository {
     static async getPublicProjects(page = 1, limit = 10) {
         try {
             const skip = (page - 1) * limit
-            // 
-            // Para paginar correctamente, necesitamos el total de proyectos públicos para calcular el total de páginas
-            // Sin embargo, para optimizar la consulta, podemos ejecutar ambas operaciones (contar y obtener) en paralelo usando Promise.all
-            // Esto evita hacer dos consultas secuenciales a la base de datos, lo que mejora el rendimiento
-            // Primero obtenemos el total de proyectos públicos
-            // Luego obtenemos la página actual de proyectos públicos usando skip y limit para paginar correctamente
-            // De esta forma, podemos retornar tanto los proyectos como el total en una sola respuesta, lo que facilita la implementación de la paginación en el frontend
             const [projects, total] = await Promise.all([
                 Project.find({ visibility: "public" })
-                    .populate("owner", "username email")
+                    .populate("owner", "username avatar")
                     .skip(skip)
                     .limit(limit),
                 Project.countDocuments({ visibility: "public" })
@@ -114,7 +107,7 @@ class ProjectRepository {
 
     static async findByTechStack(technology) {
         try {
-            const projects = await Project.find({ techStack: technology, visibility: "public" }).populate("owner", "username email")
+            const projects = await Project.find({ techStack: technology, visibility: "public" }).populate("owner", "username avatar")
             return projects
         } catch (error) {
             throw new Error(`Error finding projects by tech: ${error.message}`)
