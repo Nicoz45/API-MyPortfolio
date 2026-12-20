@@ -5,7 +5,6 @@ import ProjectController from "../controllers/project.controller.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
 import { createProjectSchema, updateProjectSchema } from "../schemas/project.schema.js";
 import { searchQuerySchema } from "../schemas/search.schema.js";
-import { Query } from "mongoose";
 
 
 export const projectRoutes = Router()
@@ -13,7 +12,7 @@ export const projectRoutes = Router()
 // Públicas - no requieren autenticación
 projectRoutes.get("/public", ProjectController.getPublicProjects)
 projectRoutes.get("/search",
-    validateRequest(searchQuerySchema, {location: Query}),
+    validateRequest(searchQuerySchema, {location: "query"}),
     ProjectController.searchPublicProjects
 )
 projectRoutes.get("/tech/:tech", ProjectController.getProjectsByTech)
