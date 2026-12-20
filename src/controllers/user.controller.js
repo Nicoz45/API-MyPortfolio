@@ -145,7 +145,7 @@ class UserController {
                 ok: true,
                 message: "Users retrieved successfully",
                 status: 200,
-                publicUsers: users
+                users: users
             })
         } catch (error) {
             const statusCode = error instanceof ServerError ? error.status : 500
