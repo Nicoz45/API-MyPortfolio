@@ -18,3 +18,15 @@ export const serializeOwnProfile = (user) => {
         role: user.role
     }
 }
+
+export const serializePublicProfile = (user) => {
+    return{
+        fullName: user.fullName,
+        username: user.username,
+        avatar: user.avatar,
+        bio: user.bio,
+        website: user.website,
+        github: user.github,
+        linkedin: user.linkedin
+    }
+}
