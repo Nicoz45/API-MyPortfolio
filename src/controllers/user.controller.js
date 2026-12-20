@@ -1,6 +1,6 @@
 import { ServerError } from "../services/Error.service.js";
 import UserService from "../services/user.service.js";
-import { serializeOwnProfile } from "../utils/userSerializers.js";
+import { serializeOwnProfile, serializePublicProfile } from "../utils/userSerializers.js";
 
 class UserController {
     static async createUser(req, res) {
@@ -99,11 +99,12 @@ class UserController {
         try {
             const { username } = req.params
             const userFound = await UserService.getByUsername(username)
+            const publicUserProfile = serializePublicProfile(userFound)
             return res.status(200).json({
                 ok: true,
                 message: "User successfully adquired",
                 status: 200,
-                user: userFound
+                user: publicUserProfile
             })
         } catch (error) {
             console.error("Error retrieving the user", error.message)
