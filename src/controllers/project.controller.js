@@ -38,10 +38,11 @@ class ProjectController {
         try {
             const { project } = req
             const projectSelected = await ProjectService.getProjectById(project._id)
+            const publicProject = serializePublicProject(projectSelected)
             return res.status(200).json({
                 ok: true,
                 message: "Proyect found Succesfully",
-                project: projectSelected,
+                project: publicProject,
                 status: 200
             })
         } catch (error) {
