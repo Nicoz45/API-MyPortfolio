@@ -21,14 +21,13 @@ class ProjectService {
             return owner._id;
         }
 
-        // string: buscar por username o email
+        // string: buscar por username
         if (typeof owner === 'string') {
             let ownerDoc = await UserRepository.getByUsername(owner);
-            if (!ownerDoc) ownerDoc = await UserRepository.getByEmail(owner);
             if (ownerDoc) return ownerDoc._id;
         }
 
-        // si llegamos aquí no se pudo resolver
+        // si llegamos aca no se pudo resolver
         console.error(404, "Owner not found");
         throw new ServerError(404, "Owner not found");
     }
@@ -101,6 +100,7 @@ class ProjectService {
         try {
             const ownerId = await this._getOwnerId(owner);
             const projects = await ProjectRepository.getProjectsByOwner(ownerId);
+
             // no se arroja 404; el controlador decide qué hacer si es vacío
             return projects || [];
         } catch (error) {
