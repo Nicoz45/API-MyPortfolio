@@ -100,11 +100,20 @@ class UserService {
             if (!username) {
                 throw new ServerError(400, "Username is required");
             }
-            const userFound = await UserRepository.getByUsername(username);
-            return userFound;
+            const userFound = await UserRepository.getByUsername(username)
+
+            if(!userFound){
+                throw new ServerError(404, "User not found")
+            }
+
+            if(userFound.preferences?.profileVisibility === "private"){
+                throw new ServerError(404, "User not found")
+            }
+
+            return userFound
         } catch (error) {
             if (error instanceof ServerError) {
-                throw error;
+                throw error
             }
             console.error("Unexpected error in UserService.getByUsername:", error);
             throw new ServerError(500, error.message || "Error getting user by username");
