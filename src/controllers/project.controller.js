@@ -1,5 +1,6 @@
 import { ServerError } from "../services/Error.service.js"
 import ProjectService from "../services/project.service.js"
+import { serializePublicProject } from "../utils/projectSerializers.js"
 
 class ProjectController {
     static async createProject(req, res) {
