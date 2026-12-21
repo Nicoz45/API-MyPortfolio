@@ -1,5 +1,6 @@
-const serializePublicProject = (project) => {
+export const serializePublicProject = (project) => {
     return {
+        _id: project._id,
         owner: project.owner,
         title: project.title,
         description: project.description,
